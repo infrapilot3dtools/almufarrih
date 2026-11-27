@@ -56,7 +56,7 @@ import java.util.Map;
 import java.util.Set;
 
 public class MainActivity extends Activity {
-    static final int APP_VERSION = 10;
+    static final int APP_VERSION = 11;
 
     private SharedPreferences prefs;
     private boolean ar = true;
@@ -90,11 +90,15 @@ public class MainActivity extends Activity {
         Seg(long a, long b, String s) { t0 = a; t1 = b; text = s; }
     }
 
+    private static String modelFileName(String name) {
+        return name.startsWith("http") ? name.substring(name.lastIndexOf('/') + 1) : name;
+    }
+
     private static final String[][] MODELS = {
             {"ggml-tiny.bin",                "سريع (٧٥ م.ب)",          "Fast (75 MB)"},
             {"ggml-base.bin",                "متوازن (١٤٢ م.ب)",        "Balanced (142 MB)"},
             {"ggml-small.bin",               "دقة عالية (٤٦٦ م.ب)",     "High (466 MB)"},
-            {"ggml-large-v3-turbo-q5_0.bin", "الأفضل للعربي (٥٥٠ م.ب)", "Best for Arabic (550 MB)"},
+            {"https://huggingface.co/JoaoZaokk/whisper-large-v3-turbo-arabic-dialectal-v2-ggml/resolve/main/ggml-whisper-large-v3-turbo-arabic-dialectal-v2-q5_0.bin", "الأفضل للعربي واللهجات (٥٥٠ م.ب)", "Best for Arabic + dialects (550 MB)"},
     };
     private static final String MODEL_BASE_URL = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/";
     private static final String GOOGLE_URL = "https://www.google.com/speech-api/v2/recognize?output=json&lang=%s&key=AIzaSyBOti4mM-6x9WDnZIjIeyEU21OpBXqWBgw";
@@ -802,7 +806,7 @@ public class MainActivity extends Activity {
                 final int secs = pcm.length / 16000;
                 List<Seg> outSegs = new ArrayList<>();
                 if (offline) {
-                    File model = new File(new File(getFilesDir(), "models"), MODELS[modelIdx][0]);
+                    File model = new File(new File(getFilesDir(), "models"), modelFileName(MODELS[modelIdx][0]));
                     if (!model.exists() || model.length() < 1000000) {
                         downloadModel(MODELS[modelIdx][0], model);
                     }
@@ -1035,7 +1039,9 @@ public class MainActivity extends Activity {
             if (dlCancel) throw new Exception(t("cancelled"));
             long done = tmp.exists() ? tmp.length() : 0;
             if (expected > 0 && done >= expected) break;
-            HttpURLConnection c = openWithRedirects(MODEL_BASE_URL + name, done);
+            String url = name.startsWith("http") ? name : MODEL_BASE_URL + name;
+            String saveName = name.startsWith("http") ? name.substring(name.lastIndexOf('/') + 1) : name;
+            HttpURLConnection c = openWithRedirects(url, done);
             try {
                 int code = c.getResponseCode();
                 if (code == 416) {
@@ -1356,4 +1362,4 @@ public class MainActivity extends Activity {
             System.exit(10);
         }
     }
-  }
+                                                       }
