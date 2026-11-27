@@ -1,0 +1,4 @@
+.build/
+res/
+voice2text.apk
+__pycache__/
